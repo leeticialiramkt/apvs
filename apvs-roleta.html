@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Roleta de Prêmios – APVS Brasil</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-dark: #033086;
+    --blue-mid:  #1A4B9E;
+    --gold:      #FBB03B;
+    --white:     #FFFFFF;
+    --radius: 16px;
+  }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--blue-dark);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND DECORATIONS ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, #1A4B9Ecc 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 100% 110%, #FBB03B22 0%, transparent 55%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 480px;
+    padding: 18px 24px 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+
+  header img { height: 52px; object-fit: contain; }
+
+  .header-logo-text {
+    font-size: 22px; font-weight: 900; letter-spacing: .08em;
+    color: var(--white);
+    text-transform: uppercase;
+  }
+  .header-logo-text span { color: var(--gold); }
+
+  .header-subtitle {
+    font-size: 11px; font-weight: 600; letter-spacing: .18em;
+    color: #FFFFFFAA; text-transform: uppercase;
+  }
+
+  .gold-divider {
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    border-radius: 2px; margin: 4px 0 0;
+  }
+
+  /* ── HERO TITLE ── */
+  .hero-title {
+    position: relative; z-index: 1;
+    text-align: center; padding: 0 20px 16px;
+    max-width: 480px; width: 100%;
+  }
+
+  .hero-title h1 {
+    font-size: clamp(18px, 5.5vw, 26px);
+    font-weight: 900; line-height: 1.2;
+    color: var(--white);
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+
+  .hero-title h1 span { color: var(--gold); }
+
+  /* ── MAIN CONTAINER ── */
+  main {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 480px;
+    padding: 0 16px 32px;
+    display: flex; flex-direction: column; align-items: center; gap: 20px;
+  }
+
+  /* ── FORM CARD ── */
+  .form-card {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.12);
+    backdrop-filter: blur(12px);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    width: 100%;
+  }
+
+  .form-card-title {
+    font-size: 14px; font-weight: 700; color: var(--gold);
+    text-align: center; text-transform: uppercase;
+    letter-spacing: .1em; margin-bottom: 8px;
+  }
+
+  .form-card-desc {
+    font-size: 13px; font-weight: 500; color: #FFFFFFCC;
+    text-align: center; line-height: 1.55; margin-bottom: 20px;
+  }
+
+  .form-card-desc strong { color: var(--gold); }
+
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+
+  .field label {
+    font-size: 11px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: #FFFFFFBB;
+  }
+
+  .field input {
+    background: rgba(255,255,255,.08);
+    border: 1.5px solid rgba(255,255,255,.18);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 15px; font-family: 'Montserrat', sans-serif;
+    color: var(--white); outline: none;
+    transition: border-color .2s, background .2s;
+  }
+
+  .field input::placeholder { color: #FFFFFF55; }
+
+  .field input:focus {
+    border-color: var(--gold);
+    background: rgba(251,176,59,.07);
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, #FBB03B, #F59E0B);
+    color: #033086;
+    border: none; border-radius: 12px;
+    padding: 16px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .08em;
+    cursor: pointer;
+    box-shadow: 0 6px 24px #FBB03B55;
+    transition: transform .15s, box-shadow .15s;
+    margin-top: 4px;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 32px #FBB03B77; }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* ── WHEEL AREA ── */
+  .wheel-section {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    width: 100%;
+  }
+
+  .wheel-section.locked { filter: blur(4px); pointer-events: none; user-select: none; opacity: .5; }
+
+  /* pointer */
+  .pointer-wrap {
+    position: relative;
+    z-index: 2;
+    width: 0; height: 0;
+  }
+
+  .pointer {
+    position: absolute;
+    top: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 34px solid var(--gold);
+    filter: drop-shadow(0 4px 8px #00000066);
+  }
+
+  .pointer::after {
+    content: '';
+    position: absolute;
+    top: -38px; left: 50%;
+    transform: translateX(-50%);
+    width: 16px; height: 16px;
+    background: var(--gold);
+    border-radius: 50%;
+  }
+
+  /* Canvas wrapper */
+  .canvas-wrap {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  canvas {
+    border-radius: 50%;
+    box-shadow: 0 12px 48px #00000066, 0 0 0 6px #1A4B9E, 0 0 0 10px #FBB03B44;
+    display: block;
+  }
+
+  /* center hub */
+  .hub {
+    position: absolute;
+    width: 52px; height: 52px;
+    background: radial-gradient(circle, #FBB03B, #F59E0B);
+    border-radius: 50%;
+    border: 4px solid #fff;
+    box-shadow: 0 4px 16px #00000055;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .spin-btn {
+    background: linear-gradient(135deg, #FBB03B, #F59E0B);
+    color: #033086;
+    border: none; border-radius: 14px;
+    padding: 17px 48px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px; font-weight: 900;
+    text-transform: uppercase; letter-spacing: .1em;
+    cursor: pointer;
+    box-shadow: 0 8px 28px #FBB03B55;
+    transition: transform .15s, box-shadow .15s;
+    margin-top: 10px;
+  }
+
+  .spin-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 36px #FBB03B77; }
+  .spin-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* ── ALREADY PLAYED ── */
+  .already-card {
+    background: rgba(255,255,255,.06);
+    border: 1.5px solid var(--gold);
+    border-radius: var(--radius);
+    padding: 32px 24px; text-align: center;
+    width: 100%;
+  }
+
+  .already-card .emoji { font-size: 48px; margin-bottom: 12px; }
+
+  .already-card h2 {
+    font-size: 18px; font-weight: 800; color: var(--gold);
+    margin-bottom: 10px; text-transform: uppercase;
+  }
+
+  .already-card p { font-size: 14px; color: #FFFFFFCC; line-height: 1.6; }
+
+  /* ── OVERLAY (modal) ── */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(3,48,134,.85);
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 999; padding: 24px;
+    animation: fadeIn .3s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal {
+    background: linear-gradient(145deg, #0C3A9E, #033086);
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+    padding: 32px 24px;
+    max-width: 380px; width: 100%;
+    text-align: center;
+    animation: slideUp .35s cubic-bezier(.22,1,.36,1);
+  }
+
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .modal .modal-icon { font-size: 56px; margin-bottom: 10px; display: block; }
+
+  .modal h2 {
+    font-size: 22px; font-weight: 900; color: var(--gold);
+    text-transform: uppercase; letter-spacing: .06em;
+    margin-bottom: 8px;
+  }
+
+  .modal .prize-badge {
+    background: linear-gradient(135deg, #FBB03B22, #FBB03B44);
+    border: 1.5px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px 20px; margin: 14px 0;
+    font-size: 18px; font-weight: 800; color: var(--white);
+    line-height: 1.3;
+  }
+
+  .modal .validity {
+    font-size: 12px; font-weight: 600; color: #FFFFFFAA;
+    letter-spacing: .06em; margin-bottom: 20px;
+  }
+
+  .modal p { font-size: 14px; color: #FFFFFFCC; line-height: 1.6; margin-bottom: 16px; }
+
+  .btn-wa {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: #25D366; color: #fff;
+    border: none; border-radius: 12px;
+    padding: 15px 24px; width: 100%;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px; font-weight: 800;
+    text-decoration: none; text-transform: uppercase; letter-spacing: .06em;
+    cursor: pointer;
+    box-shadow: 0 6px 20px #25D36655;
+    transition: transform .15s, box-shadow .15s;
+    margin-bottom: 10px;
+  }
+
+  .btn-wa:hover { transform: translateY(-2px); box-shadow: 0 10px 28px #25D36688; }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1.5px solid rgba(255,255,255,.25);
+    border-radius: 12px;
+    padding: 13px 24px; width: 100%;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px; font-weight: 700; color: #FFFFFFBB;
+    cursor: pointer; text-transform: uppercase; letter-spacing: .06em;
+    transition: border-color .2s, color .2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+  .confetti-emoji { font-size: 22px; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    text-align: center;
+    font-size: 11px; color: #FFFFFF44;
+    padding: 0 16px 24px;
+    max-width: 480px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <!-- Replace src with actual APVS logo URL -->
+  <div class="header-logo-text">APVS <span>Brasil</span></div>
+  <div class="header-subtitle">Proteção Veicular</div>
+  <div class="gold-divider"></div>
+</header>
+
+<div class="hero-title">
+  <h1>🏆 Mês do <span>Consumidor</span> APVS</h1>
+</div>
+
+<main id="app">
+  <!-- Rendered by JS -->
+</main>
+
+<footer>
+  © 2025 APVS Brasil · Proteção Veicular. Benefícios válidos até 31/03/2025.
+</footer>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────────
+const GOOGLE_SHEETS_WEBHOOK_URL = ""; // ← cole seu webhook aqui
+
+const PRIZES = [
+  { label: "R$100 de desconto\nna adesão",    short: "R$100 de desconto na adesão",         win: true  },
+  { label: "Não foi\ndessa vez",              short: "Não foi dessa vez",                    win: false },
+  { label: "R$150 de desconto\nna adesão",    short: "R$150 de desconto na adesão",          win: true  },
+  { label: "1ª mensalidade\npor 30 dias",     short: "1ª mensalidade grátis por 30 dias",    win: true  },
+  { label: "Não foi\ndessa vez",              short: "Não foi dessa vez",                    win: false },
+  { label: "Vistoria\ngratuita",              short: "Vistoria gratuita",                    win: true  },
+];
+
+const COLORS = ["#033086","#FFFFFF","#1A4B9E","#FFFFFF","#033086","#FFFFFF"];
+const TEXT_COLORS = ["#FBB03B","#033086","#FBB03B","#033086","#FBB03B","#033086"];
+const N = PRIZES.length;
+const SLICE_DEG = 360 / N; // 60°
+const WHEEL_NUM = 340; // canvas px
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+let formData = null;
+let spinning = false;
+let rotation = 0;
+let prizeIndex = null;
+let modal = null; // 'win' | 'lose'
+
+// ── STORAGE ────────────────────────────────────────────────────────────────
+function hasAlreadySpun() { return localStorage.getItem('hasSpunAPVS') === 'true'; }
+function markSpun() { localStorage.setItem('hasSpunAPVS', 'true'); }
+
+// ── RENDER ─────────────────────────────────────────────────────────────────
+function render() {
+  const app = document.getElementById('app');
+
+  if (hasAlreadySpun()) {
+    app.innerHTML = `
+      <div class="already-card">
+        <div class="emoji">🎟️</div>
+        <h2>Você já participou!</h2>
+        <p>Você já participou desta ação!<br>Fale com seu consultor para aproveitar seu benefício.</p>
+        <br>
+        <a href="https://wa.me/5511947228991" class="btn-wa" style="display:inline-flex;width:auto;padding:13px 28px;font-size:14px;text-decoration:none;border-radius:12px;background:#25D366;color:#fff;font-family:Montserrat,sans-serif;font-weight:800;letter-spacing:.06em;gap:8px;align-items:center;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.93 11.93 0 0012.01 0C5.37 0 .01 5.36.01 12a11.9 11.9 0 001.6 6L0 24l6.18-1.62A11.94 11.94 0 0012.01 24c6.63 0 12-5.37 12-12 0-3.2-1.25-6.21-3.49-8.52zm-8.51 18.4a9.91 9.91 0 01-5.05-1.38l-.36-.21-3.74.98.99-3.66-.24-.38A9.93 9.93 0 012.04 12c0-5.5 4.47-9.97 9.97-9.97a9.93 9.93 0 019.97 9.97c0 5.5-4.47 9.88-9.97 9.88zm5.47-7.42c-.3-.15-1.77-.87-2.05-.97s-.47-.15-.67.15-.77.97-.94 1.17-.35.22-.65.07a8.16 8.16 0 01-2.4-1.48 9.1 9.1 0 01-1.66-2.07c-.17-.3 0-.46.13-.61.12-.13.3-.35.45-.52.14-.17.19-.3.29-.5.1-.2.05-.37-.02-.52s-.67-1.6-.92-2.19c-.24-.57-.49-.49-.67-.5h-.57c-.2 0-.52.07-.79.37s-1.04 1.02-1.04 2.48 1.07 2.88 1.22 3.08c.14.2 2.1 3.2 5.09 4.49.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>
+          Falar com Consultor
+        </a>
+        <div style="margin-top:28px;padding-top:20px;border-top:1px solid rgba(255,255,255,.08);text-align:center;">
+          <button onclick="confirmReset()" style="background:transparent;border:none;color:#FFFFFF28;font-family:Montserrat,sans-serif;font-size:11px;font-weight:500;cursor:pointer;letter-spacing:.04em;text-decoration:underline;text-underline-offset:3px;transition:color .2s;" onmouseover="this.style.color='#FFFFFF55'" onmouseout="this.style.color='#FFFFFF28'">
+            &#8617; Voltar à primeira página
+          </button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (!formData) {
+    app.innerHTML = `
+      <div class="wheel-section locked" id="wheelLocked">
+        ${wheelHTML()}
+      </div>
+      <div class="form-card">
+        <div class="form-card-title">🎡 Gire e Ganhe!</div>
+        <p class="form-card-desc">Preencha seus dados para liberar a roleta e concorrer a <strong>benefícios exclusivos válidos até o fim de março!</strong></p>
+        <div class="field">
+          <label>👤 Nome completo</label>
+          <input type="text" id="inp-nome" placeholder="Seu nome" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label>✉️ E-mail</label>
+          <input type="email" id="inp-email" placeholder="seu@email.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label>📱 WhatsApp</label>
+          <input type="tel" id="inp-wa" placeholder="(11) 9 9999-9999" autocomplete="tel" />
+        </div>
+        <button class="btn-primary" onclick="submitForm()">🔓 Liberar Minha Roleta</button>
+      </div>
+    `;
+    drawWheel('wheelCanvas', 0);
+  } else {
+    app.innerHTML = `
+      <div class="wheel-section" id="wheelSection">
+        ${wheelHTML()}
+        <button class="spin-btn" id="spinBtn" onclick="spin()">🎰 Girar!</button>
+      </div>
+    `;
+    drawWheel('wheelCanvas', rotation);
+  }
+
+  if (modal) renderModal();
+}
+
+function wheelHTML() {
+  return `
+    <div class="canvas-wrap">
+      <div style="position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:5;">
+        <div class="pointer" style="position:relative;top:-7px;"></div>
+      </div>
+      <canvas id="wheelCanvas" width="${WHEEL_NUM}" height="${WHEEL_NUM}"></canvas>
+      <div class="hub">⭐</div>
+    </div>
+  `;
+}
+
+function drawWheel(canvasId, rot) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const cx = WHEEL_NUM / 2, cy = WHEEL_NUM / 2, r = WHEEL_NUM / 2 - 4;
+
+  ctx.clearRect(0, 0, WHEEL_NUM, WHEEL_NUM);
+
+  for (let i = 0; i < N; i++) {
+    const startRad = ((rot + i * SLICE_DEG - 90) * Math.PI) / 180;
+    const endRad   = ((rot + (i + 1) * SLICE_DEG - 90) * Math.PI) / 180;
+
+    // slice
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, startRad, endRad);
+    ctx.closePath();
+    ctx.fillStyle = COLORS[i];
+    ctx.fill();
+    ctx.strokeStyle = '#1A4B9E';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // gold accent arc
+    ctx.beginPath();
+    ctx.arc(cx, cy, r - 8, startRad, endRad);
+    ctx.strokeStyle = '#FBB03B44';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    // text
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate((startRad + endRad) / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = TEXT_COLORS[i];
+
+    const lines = PRIZES[i].label.split('\n');
+    const fontSize = 13;
+    ctx.font = `700 ${fontSize}px Montserrat, sans-serif`;
+    const lineH = fontSize + 3;
+    const totalH = lines.length * lineH;
+    const tx = r - 22;
+
+    lines.forEach((line, li) => {
+      ctx.fillText(line, tx, -totalH / 2 + li * lineH + fontSize / 2);
+    });
+    ctx.restore();
+  }
+
+  // outer ring
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = '#FBB03B';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+}
+
+// ── FORM SUBMIT ────────────────────────────────────────────────────────────
+function submitForm() {
+  const nome = document.getElementById('inp-nome').value.trim();
+  const email = document.getElementById('inp-email').value.trim();
+  const wa = document.getElementById('inp-wa').value.trim();
+
+  if (!nome || !email || !wa) {
+    alert('Por favor, preencha todos os campos!');
+    return;
+  }
+  if (!/\S+@\S+\.\S+/.test(email)) {
+    alert('Informe um e-mail válido!');
+    return;
+  }
+
+  formData = { nome, email, whatsapp: wa };
+  render();
+}
+
+// ── SPIN ───────────────────────────────────────────────────────────────────
+function spin() {
+  if (spinning) return;
+  spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+
+  // choose prize
+  prizeIndex = Math.floor(Math.random() * N);
+
+  // target: pointer at top (270° from east = -90° offset already handled)
+  // slice i starts at i*60°; center at i*60 + 30°
+  // We want center of slice at the top → target angle = 0° in our system
+  const targetAngle = 360 - (prizeIndex * SLICE_DEG + SLICE_DEG / 2);
+  const extraSpins = 5 + Math.floor(Math.random() * 4); // 5-8 full spins
+  const finalRotation = rotation + extraSpins * 360 + ((targetAngle - rotation % 360) + 360) % 360;
+
+  animateSpin(rotation, finalRotation, 4000, () => {
+    rotation = finalRotation % 360;
+    spinning = false;
+    markSpun();
+    sendToSheets(PRIZES[prizeIndex].short);
+    modal = PRIZES[prizeIndex].win ? 'win' : 'lose';
+    renderModal();
+  });
+}
+
+function animateSpin(from, to, duration, cb) {
+  const start = performance.now();
+  function frame(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const eased = easeOutQuart(t);
+    const cur = from + (to - from) * eased;
+    drawWheel('wheelCanvas', cur % 360);
+    if (t < 1) requestAnimationFrame(frame);
+    else cb();
+  }
+  requestAnimationFrame(frame);
+}
+
+function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
+
+// ── SEND DATA ──────────────────────────────────────────────────────────────
+function sendToSheets(selectedPrize) {
+  if (!GOOGLE_SHEETS_WEBHOOK_URL) return;
+  const formDataEncoded = new URLSearchParams();
+  formDataEncoded.append('nome', formData.nome);
+  formDataEncoded.append('email', formData.email);
+  formDataEncoded.append('whatsapp', formData.whatsapp);
+  formDataEncoded.append('premio', selectedPrize);
+
+  fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: formDataEncoded
+  });
+}
+
+// ── MODAL ──────────────────────────────────────────────────────────────────
+function renderModal() {
+  const existing = document.getElementById('modalOverlay');
+  if (existing) existing.remove();
+
+  const isWin = modal === 'win';
+  const prize = PRIZES[prizeIndex];
+
+  const waNumber = '5511947228991';
+  const waMsg = encodeURIComponent(
+    `Olá! Me chamo ${formData.nome} e acabei de ganhar "${prize.short}" na Roleta de Prêmios da APVS Brasil! 🎉 Quero resgatar meu benefício!`
+  );
+  const waLink = `https://wa.me/${waNumber}?text=${waMsg}`;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.id = 'modalOverlay';
+
+  overlay.innerHTML = isWin ? `
+    <div class="modal">
+      <span class="modal-icon">🎉</span>
+      <h2>Parabéns, ${formData.nome.split(' ')[0]}!</h2>
+      <p>Você ganhou:</p>
+      <div class="prize-badge">${prize.short}</div>
+      <p class="validity">⏰ Válido até o fim de março!</p>
+      <a href="${waLink}" target="_blank" class="btn-wa" style="text-decoration:none;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.93 11.93 0 0012.01 0C5.37 0 .01 5.36.01 12a11.9 11.9 0 001.6 6L0 24l6.18-1.62A11.94 11.94 0 0012.01 24c6.63 0 12-5.37 12-12 0-3.2-1.25-6.21-3.49-8.52zm-8.51 18.4a9.91 9.91 0 01-5.05-1.38l-.36-.21-3.74.98.99-3.66-.24-.38A9.93 9.93 0 012.04 12c0-5.5 4.47-9.97 9.97-9.97a9.93 9.93 0 019.97 9.97c0 5.5-4.47 9.88-9.97 9.88zm5.47-7.42c-.3-.15-1.77-.87-2.05-.97s-.47-.15-.67.15-.77.97-.94 1.17-.35.22-.65.07a8.16 8.16 0 01-2.4-1.48 9.1 9.1 0 01-1.66-2.07c-.17-.3 0-.46.13-.61.12-.13.3-.35.45-.52.14-.17.19-.3.29-.5.1-.2.05-.37-.02-.52s-.67-1.6-.92-2.19c-.24-.57-.49-.49-.67-.5h-.57c-.2 0-.52.07-.79.37s-1.04 1.02-1.04 2.48 1.07 2.88 1.22 3.08c.14.2 2.1 3.2 5.09 4.49.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>
+        Resgatar via WhatsApp
+      </a>
+    </div>
+  ` : `
+    <div class="modal">
+      <span class="modal-icon">😊</span>
+      <h2>Obrigado pela participação!</h2>
+      <p>Dessa vez não foi, mas a APVS Brasil tem <strong style="color:var(--gold)">ofertas incríveis</strong> esperando por você! Fale com nosso consultor e descubra o melhor plano para proteger seu veículo.</p>
+      <a href="https://wa.me/${waNumber}?text=${encodeURIComponent('Olá! Participei da Roleta APVS e quero saber mais sobre os planos de proteção veicular!')}" target="_blank" class="btn-wa" style="text-decoration:none;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.93 11.93 0 0012.01 0C5.37 0 .01 5.36.01 12a11.9 11.9 0 001.6 6L0 24l6.18-1.62A11.94 11.94 0 0012.01 24c6.63 0 12-5.37 12-12 0-3.2-1.25-6.21-3.49-8.52zm-8.51 18.4a9.91 9.91 0 01-5.05-1.38l-.36-.21-3.74.98.99-3.66-.24-.38A9.93 9.93 0 012.04 12c0-5.5 4.47-9.97 9.97-9.97a9.93 9.93 0 019.97 9.97c0 5.5-4.47 9.88-9.97 9.88zm5.47-7.42c-.3-.15-1.77-.87-2.05-.97s-.47-.15-.67.15-.77.97-.94 1.17-.35.22-.65.07a8.16 8.16 0 01-2.4-1.48 9.1 9.1 0 01-1.66-2.07c-.17-.3 0-.46.13-.61.12-.13.3-.35.45-.52.14-.17.19-.3.29-.5.1-.2.05-.37-.02-.52s-.67-1.6-.92-2.19c-.24-.57-.49-.49-.67-.5h-.57c-.2 0-.52.07-.79.37s-1.04 1.02-1.04 2.48 1.07 2.88 1.22 3.08c.14.2 2.1 3.2 5.09 4.49.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>
+        Falar com Consultor
+      </a>
+      <button class="btn-secondary" onclick="closeModal()">Fechar</button>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08);text-align:center;">
+        <button onclick="closeModal();confirmReset()" style="background:transparent;border:none;color:#FFFFFF28;font-family:Montserrat,sans-serif;font-size:11px;font-weight:500;cursor:pointer;letter-spacing:.04em;text-decoration:underline;text-underline-offset:3px;transition:color .2s;" onmouseover="this.style.color='#FFFFFF55'" onmouseout="this.style.color='#FFFFFF28'">
+          &#8617; Voltar à primeira página
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+}
+
+function closeModal() {
+  const el = document.getElementById('modalOverlay');
+  if (el) el.remove();
+  modal = null;
+}
+
+// ── RESET ──────────────────────────────────────────────────────────────────
+function confirmReset() {
+  const overlay = document.createElement('div');
+  overlay.id = 'resetOverlay';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(3,48,134,.92);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:24px;animation:fadeIn .25s ease;';
+
+  overlay.innerHTML = `
+    <div style="background:linear-gradient(145deg,#0C3A9E,#033086);border:2px solid rgba(251,176,59,.5);border-radius:20px;padding:28px 22px;max-width:360px;width:100%;text-align:center;animation:slideUp .3s cubic-bezier(.22,1,.36,1);">
+      <div style="font-size:40px;margin-bottom:12px;">⚠️</div>
+      <h2 style="font-size:17px;font-weight:900;color:#FBB03B;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;">Atenção</h2>
+      <p style="font-size:13px;color:#FFFFFFCC;line-height:1.65;margin-bottom:22px;">
+        Estou ciente que já rodei a roleta e o prêmio que garanti será o primeiro.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button onclick="doReset()" style="background:linear-gradient(135deg,#FBB03B,#F59E0B);color:#033086;border:none;border-radius:12px;padding:14px;font-family:Montserrat,sans-serif;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;cursor:pointer;box-shadow:0 6px 20px #FBB03B44;">
+          Confirmar e Voltar
+        </button>
+        <button onclick="document.getElementById('resetOverlay').remove()" style="background:transparent;border:1.5px solid rgba(255,255,255,.2);border-radius:12px;padding:12px;font-family:Montserrat,sans-serif;font-size:13px;font-weight:700;color:#FFFFFFBB;cursor:pointer;text-transform:uppercase;letter-spacing:.06em;">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+}
+
+function doReset() {
+  localStorage.removeItem('hasSpunAPVS');
+  formData = null;
+  spinning = false;
+  rotation = 0;
+  prizeIndex = null;
+  modal = null;
+  const el = document.getElementById('resetOverlay');
+  if (el) el.remove();
+  render();
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
